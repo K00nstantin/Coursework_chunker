@@ -1,0 +1,6 @@
+L_max: 128
+L_min: 64
+tau: 0.7
+alpha: 0.1
+embedding_model: "all-mpnet-base-v2"
+overlap_keep_sentences: true
