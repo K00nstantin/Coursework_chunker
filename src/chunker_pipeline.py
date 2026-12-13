@@ -13,12 +13,9 @@ class A2SPipeline:
         self.config = config
         self.model = SentenceTransformer(config.get("embedding_model", "all-mpnet-base-v2"))
         
-        # Токенизатор (объект с encode/decode)
         self.tokenizer_obj = self.model.tokenizer
-        # Функция, возвращающая список токенов (для структурного анализа)
         self._tokenize = lambda text: self.tokenizer_obj.encode(text, add_special_tokens=False)
 
-        # Инициализация модулей
         self.structural_analyzer = StructuralAnalyzer(tokenizer_func=self._tokenize)
         self.semantic_calculator = SemanticDistanceCalculator(model=self.model)
         self.base_chunker = BaseChunker(
@@ -40,33 +37,22 @@ class A2SPipeline:
         )
 
     def _get_tokenizer(self):
-        """Возвращает токенизатор модели"""
         return self.model.tokenizer.tokenize
 
     def process(self, text: str) -> List[FinalSegment]:
-        """
-        Основной метод: выполняет полный пайплайн сегментации.
-        """
-        # A1: структурный анализ
         units = self.structural_analyzer.analyze(text)
 
         if len(units) < 2:
-            # Если единиц мало, возвращаем один сегмент
             return self._fallback_single_segment(text)
 
-        # A21: семантические расстояния
         distances, _ = self.semantic_calculator.compute_distances(units)
 
-        # A22: базовая группировка
         atomic_segments = self.base_chunker.group(units, distances)
 
-        # A23: адаптивное укрупнение
         enlarged_segments = self.adaptive_merger.merge(atomic_segments)
 
-        # A24: наложение перекрытий
         overlapped_segments = self.overlap_applier.apply(enlarged_segments)
 
-        # A3: генерация метаданных
         final_segments = self.metadata_generator.generate(overlapped_segments)
 
         return final_segments
@@ -76,7 +62,7 @@ class A2SPipeline:
         seg = FinalSegment(
             source_document=self.config.get("source_document", ""),
             text=text,
-            token_count=len(self.tokenizer(text)),
+            token_count=len(self._tokenize(text)),
             content_type="text",
             hierarchy_path=""
         )

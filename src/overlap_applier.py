@@ -17,7 +17,6 @@ class OverlapApplier:
             prev_seg = segments[i - 1]
             cur_seg = segments[i]
 
-            # Не добавляем перекрытие, если типы разные (текст+таблица, список+текст и т.д.)
             if prev_seg.type_dominant != cur_seg.type_dominant:
                 continue
 
@@ -28,23 +27,17 @@ class OverlapApplier:
             if len(prev_ids) <= K:
                 prefix = prev_text
             else:
-                # Берём последние K токенов, но так, чтобы начало было на границе слова
                 start = len(prev_ids) - K
-                # Получаем список токенов для проверки продолжений
                 tokens = self.tokenizer.convert_ids_to_tokens(prev_ids)
-                # Сдвигаем start вперёд, пока не встретим токен, не являющийся продолжением (##)
                 while start < len(tokens) and tokens[start].startswith("##"):
                     start += 1
-                # Если дошли до конца, берём всё-таки исходный start (fallback)
                 if start >= len(tokens):
                     start = len(prev_ids) - K
 
                 prefix_ids = prev_ids[start:]
                 prefix = self.tokenizer.decode(prefix_ids, skip_special_tokens=True)
-                # Убираем лишние символы '#' и лишние пробелы в начале
                 prefix = prefix.lstrip('#').strip()
 
-            # Добавляем префикс в начало текущего сегмента
             if prefix:
                 cur_seg.text = prefix + " " + cur_text
                 cur_seg.tokens = len(self.tokenizer.encode(cur_seg.text, add_special_tokens=False))

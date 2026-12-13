@@ -2,7 +2,6 @@ from typing import List
 from .models import Segment, AtomicUnit
 
 class AdaptiveMerger:
-    """Адаптивное укрупнение сегментов (A23)"""
 
     def __init__(self, L_min: int, L_max: int):
         self.L_min = L_min
@@ -18,7 +17,6 @@ class AdaptiveMerger:
         while i < len(segments):
             seg = segments[i]
 
-            # 1. Списки: объединяем последовательные сегменты-списки
             if seg.type_dominant == "list":
                 merged, consumed = self._merge_lists(segments, i)
                 if merged:
@@ -26,13 +24,11 @@ class AdaptiveMerger:
                     i += consumed
                     continue
 
-            # 2. Таблицы: защищаем (не объединяем)
             if seg.type_dominant == "table":
                 enlarged.append(seg)
                 i += 1
                 continue
 
-            # 3. Мелкие текстовые сегменты
             if seg.tokens < self.L_min and seg.type_dominant == "text":
                 merged, consumed = self._merge_with_neighbor(segments, i)
                 if merged:
@@ -46,7 +42,6 @@ class AdaptiveMerger:
         return enlarged
 
     def _merge_lists(self, segments: List[Segment], start_idx: int):
-        """Объединяет последовательные сегменты-списки."""
         merged_units = []
         total_tokens = 0
         end_idx = start_idx
@@ -69,7 +64,6 @@ class AdaptiveMerger:
         return None, 0
 
     def _merge_with_neighbor(self, segments: List[Segment], idx: int):
-        """Сливает мелкий текстовый сегмент с ближайшим текстовым соседом."""
         if idx == 0:
             if idx + 1 < len(segments) and segments[idx + 1].type_dominant == "text":
                 merged_units = segments[idx].units + segments[idx + 1].units
@@ -101,7 +95,6 @@ class AdaptiveMerger:
         return None, 0
 
     def _create_segment_from_units(self, units: List[AtomicUnit]) -> Segment:
-        """Создаёт сегмент из атомарных единиц"""
         text = " ".join([u.text for u in units])
         tokens = sum(u.tokens for u in units)
         type_counts = {}

@@ -3,8 +3,7 @@ from typing import List, Tuple
 from .models import AtomicUnit
 
 class StructuralAnalyzer:
-    """Структурно-лингвистический анализ документа с поддержкой Markdown"""
-
+    
     def __init__(self, tokenizer_func):
         self.tokenizer = tokenizer_func
 
@@ -15,7 +14,6 @@ class StructuralAnalyzer:
         return self._build_hierarchy_and_tokens(annotated)
 
     def _split_blocks(self, lines: List[str]) -> List[str]:
-        """Разбивает текст на блоки (без изменений)."""
         blocks = []
         current = []
         in_code_block = False
@@ -90,7 +88,6 @@ class StructuralAnalyzer:
                 table_lines = []
                 continue
 
-            # Заголовки Markdown: теперь пробел после # не обязателен
             if re.match(r'^#{1,6}[\s]*', stripped):
                 if current:
                     blocks.append('\n'.join(current))
@@ -124,7 +121,6 @@ class StructuralAnalyzer:
             if not stripped:
                 continue
 
-            # Заголовок Markdown: извлекаем текст после '#' (пробелы необязательны)
             header_match = re.match(r'^(#{1,6})[\s]*(.+)', stripped)
             if header_match:
                 level = len(header_match.group(1))
